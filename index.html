@@ -5,6 +5,12 @@
 <title>مو حكي</title>
 <meta name="claude:search" content="A scroll-driven video portfolio in Arabic with an English switch. Seven vertical videos open as a full-screen wall of moving slices; scrolling lifts each one out of an editing-style timeline onto the stage, lit by its own colours. Click a video to watch it in full with sound. Showreel, motion design and product advertising gallery.">
 <meta name="description" content="إعلانات منتجات ثلاثية الأبعاد وموشن غرافيك. شاهد الأعمال.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ghabrialramsy-beep.github.io/mohaki/">
+<meta property="og:image" content="https://ghabrialramsy-beep.github.io/mohaki/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="مو حكي">
 <meta property="og:description" content="إعلانات منتجات ثلاثية الأبعاد وموشن غرافيك. شاهد الأعمال.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--night);scroll-snap-type:y proximity}
 body{margin:0;color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
+h1,h2{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:800;line-height:1.4;margin:0;text-wrap:balance}
 p{margin:0}
 button,a.btn{font:600 16px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer;min-height:48px;border-radius:99px;border:0;padding:0 24px;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -25,6 +31,7 @@ button,a.btn{font:600 16px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:poi
 #stage{perspective:1400px;overflow:hidden}
 .tile{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,clip-path;pointer-events:auto;cursor:pointer;background:#1a1418}
 .tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile::after{content:"";position:absolute;inset:0;background:#0c090c;opacity:var(--dim,0)}
 #shade{background:linear-gradient(to top,#0c090cfa 0,#0c090cd9 32%,#0c090c00 68%)}
 /* sections */
 header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:flex-end;padding:16px max(4vw,16px);pointer-events:none}
@@ -61,6 +68,8 @@ dialog strong{font:700 18px Alexandria,Tahoma,sans-serif}
 dialog video{width:100%;height:100%;min-height:0;object-fit:contain;display:block;background:#080608}
 dialog button{min-height:44px;padding:0 18px}
 @media(max-width:760px){
+ header{padding:12px 10px}header button{padding:0 14px;font-size:14px}
+ .hero{padding-bottom:28px;gap:10px}.hero h1{font-size:44px}.hero p{font-size:16px;line-height:1.6}.hero p,.end p{color:#ffffffe6}.end{padding-bottom:24px;gap:12px}.end h2{font-size:28px}.end p{font-size:15px}
  .work{justify-content:flex-end;padding-bottom:104px;gap:6px}
  .work>*{width:100%}.work h2{font-size:27px}.work p{font-size:15px;line-height:1.55}
  .work b{font-size:14px}.work button{min-height:44px;margin-top:4px}
@@ -130,7 +139,7 @@ const weight=Array(N).fill(1);let hover=-1;
 const dirX=(x,w)=>lang==='ar'?vw-x-w:x;
 function measure(){
  vw=document.documentElement.clientWidth;vh=innerHeight;small=vw<=760;
- H=Math.round(small?Math.min(vh*.6,vw*1.45):vh*.76);W=Math.round(H*9/16);
+ H=Math.round(small?Math.max(220,Math.min(vh*.6,vw*1.45,vh-322)):vh*.76);W=Math.round(H*9/16);
  tiles.forEach(t=>{t.style.width=W+'px';t.style.height=H+'px'});
  tops=secs.map(s=>s.offsetTop);
  const l=lineBox();Object.assign($('line').style,{left:l.x+'px',top:l.y+'px',width:l.w+'px',height:l.h+'px'});
@@ -140,12 +149,18 @@ const lineBox=()=>{const w=Math.min(vw*(small?.92:.88),1180),h=small?46:62;retur
 function wall(i,h){const sum=weight.reduce((a,b)=>a+b),g=small?2:4;let x=0;for(let k=0;k<i;k++)x+=weight[k]/sum*vw;const w=weight[i]/sum*vw;return{x:dirX(x+g/2,w-g),y:0,w:w-g,h,r:0}}
 function thumb(i){const l=lineBox(),g=small?4:8,w=(l.w-g*(N-1))/N;return{x:dirX(l.x+i*(w+g),w),y:l.y,w,h:l.h,r:8}}
 function stage(){const x=small?(vw-W)/2:vw*.62;return small?{x,y:Math.max(12,vh*.03),w:W,h:H,r:18}:{x:dirX(Math.min(x,vw-W-vw*.05),W),y:(vh-H-70)/2,w:W,h:H,r:22}}
+/* phone opening: one whole card in the middle, neighbours peeking from the sides */
+let dk=0,dGoal=0;
+const off=i=>{const d=((i-dk)%N+N)%N;return d>N/2?d-N:d};
+function deck(i,end){const d=off(i),a=Math.abs(d),h=(end?Math.max(150,Math.min(vh*.42,vh-430)):Math.max(200,Math.min(vh*.58,vh-300,vw*1.32)))*(1-.14*Math.min(a,2)),w=h*9/16,full=h/(1-.14*Math.min(a,2));
+ return{x:vw/2+(lang==='ar'?-1:1)*d*full*9/16*.86-w/2,y:68+(full-h)/2,w,h,r:18}}
+const seen=i=>clamp(1-(Math.abs(off(i))-1)/.6);
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,h:a.h+(b.h-a.h)*t,r:a.r+(b.r-a.r)*t});
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>t*t*t*(t*(t*6-15)+10);
 function scrollP(){const y=scrollY;let k=0;while(k<tops.length-1&&y>=tops[k+1])k++;const span=(tops[k+1]??tops[k]+1)-tops[k];return Math.min(N+1,k+clamp((y-tops[k])/span))}
 let p=0,born=calm?1:0,mx=0,my=0,tx=0,ty=0,t0=performance.now(),raf=0;
 function rect(i,k,t){
- const at=n=>n===0?wall(i,vh):n===N+1?wall(i,vh*(small?.42:.5)):n===i+1?stage():thumb(i);
+ const at=n=>n===0?(small?deck(i,0):wall(i,vh)):n===N+1?(small?deck(i,1):wall(i,vh*.5)):n===i+1?stage():thumb(i);
  return k>N?at(N+1):mix(at(k),at(k+1),t)}
 function draw(now){
  raf=0;const dt=Math.min(50,now-t0);t0=now;
@@ -153,24 +168,27 @@ function draw(now){
  born=Math.min(1,born+dt/1500);tx+=(mx-tx)*.08;ty+=(my-ty)*.08;
  let moving=p!==goal||born<1||Math.abs(mx-tx)+Math.abs(my-ty)>.004;
  weight.forEach((w,i)=>{const g=i===hover&&p<.05?2.6:1,n=w+(g-w)*(calm?1:.1);if(Math.abs(n-g)>.004){weight[i]=n;moving=true}else weight[i]=g});
- const k=Math.min(N,Math.floor(p)),t=smooth(clamp((p-k-.12)/.76));
+ const k=Math.min(N,Math.floor(p)),t=smooth(clamp((p-k-.12)/.76)),open0=p>=N+1?1:k===0?1-t:k===N?t:0;
+ if(small){if(open0===0)dk=dGoal=p<N/2?0:N-1;const g=dGoal-dk;if(Math.abs(g)>.002){dk+=calm?g:g*(1-Math.exp(-dt/170));moving=true}else dk=dGoal}
  tiles.forEach((el,i)=>{
   const r=rect(i,k,t),s=Math.max(r.w/W,r.h/H),cw=r.w/s,ch=r.h/s,ix=Math.max(0,(W-cw)/2),iy=Math.max(0,(H-ch)/2);
   const on=(k===i+1?1-t:0)+(k===i?t:0),b=1-Math.pow(1-clamp(born*1.9-i*.13),4),drop=(1-b)*vh*(i%2?-1:1);
   const lift=on>0&&k>0&&k<=N?Math.sin(Math.PI*t):0,tilt=on*(small||calm?0:1);
   el.style.transform=`translate3d(${r.x+r.w/2}px,${r.y+r.h/2+drop}px,0) rotateY(${(tx*9*tilt+lift*(k===i?-14:14)*(calm?0:1)).toFixed(2)}deg) rotateX(${(-ty*7*tilt).toFixed(2)}deg) scale(${s}) translate(${-W/2}px,${-H/2}px)`;
   el.style.clipPath=`inset(${iy}px ${ix}px round ${r.r/s}px)`;
-  el.style.zIndex=on>0?3+Math.round(on*5):1;
-  glows[i].style.opacity=on;
-  const play=!calm&&!$('view').open&&!document.hidden&&(p<.98||p>N+.02||on>.02);
+  const fan=small?open0:0,a=Math.abs(off(i));
+  el.style.opacity=1-fan*(1-seen(i));el.style.setProperty('--dim',(fan*.5*Math.min(a,1)).toFixed(3));el.style.visibility=fan>.98&&a>1.6?'hidden':'visible';
+  el.style.zIndex=fan>.5?9-Math.round(a*2):on>0?3+Math.round(on*5):1;
+  glows[i].style.opacity=Math.max(on*(1-fan),fan*clamp(1-a));
+  const play=!calm&&!$('view').open&&!document.hidden&&(fan>0?a<1.5||on>.02:p<.98||p>N+.02||on>.02);
   if(play&&vids[i].paused)vids[i].play().catch(()=>{});else if(!play&&!vids[i].paused)vids[i].pause();
  });
  const near=clamp(p<1?p*1.4-.4:p>N?1-(p-N)*2:1);
  $('line').style.opacity=near;$('line').style.pointerEvents=near>.5?'auto':'none';$('line').style.visibility=near>0?'visible':'hidden';
  const a=thumb(clamp(k-1,0,N-1)),bq=thumb(clamp(k,0,N-1)),c=(a.x+a.w/2)+((bq.x+bq.w/2)-(a.x+a.w/2))*t;
  $('head').style.transform=`translateX(${c-lineBox().x}px)`;
- secs.forEach((el,i)=>{if(i&&i<=N)el.style.opacity=clamp(1.35-Math.abs(p-i)*3)});
- $('shade').style.opacity=Math.max(clamp(1-p*1.6),clamp((p-N)*2-1));
+ secs.forEach((el,i)=>{if(small||(i&&i<=N))el.style.opacity=clamp(1.35-Math.abs(p-i)*3)});
+ $('shade').style.opacity=small?open0*.45:Math.max(clamp(1-p*1.6),clamp((p-N)*2-1));
  if(moving)kick();
 }
 const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
@@ -184,6 +202,11 @@ slots.forEach((b,i)=>b.onclick=()=>go(i));
 tiles.forEach((el,i)=>{el.onclick=()=>Math.round(p)===i+1?open(i):go(i);el.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=i;kick()}};el.onpointerleave=()=>{hover=-1;kick()}});
 $('lang').onclick=()=>{const k=Math.round(p);lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch(e){}text();measure();scrollTo({top:tops[k],behavior:'instant'});kick()};
 addEventListener('scroll',kick,{passive:true});
+let held=0;const turn=n=>{dGoal=Math.round(dGoal)+n;kick()},atDeck=()=>small&&(p<.05||p>N+.95);
+setInterval(()=>{if(!calm&&!document.hidden&&!$('view').open&&atDeck()&&Date.now()-held>3500)turn(1)},2600);
+let sx=0,sy=0;
+addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(atDeck()&&Math.abs(x)>40&&Math.abs(x)>Math.abs(y)*1.5){held=Date.now();turn((x>0)===(lang==='ar')?1:-1)}},{passive:true});
 addEventListener('resize',()=>{measure();kick()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/vw*2-1;my=e.clientY/vh*2-1;kick()}},{passive:true});
 document.addEventListener('visibilitychange',kick);
